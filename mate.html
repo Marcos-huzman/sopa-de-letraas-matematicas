@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proyecto Interactivo de Trigonometría - INT I</title>
+  <style>
+    :root {
+      --primary-bg: #4a5568;
+      --card-bg: #ffffff;
+      --accent-color: #2b6cb0;
+      --highlight: #f6e05e;
+      --found: #38a169;
+      --active-q: #d69e2e;
+      --text-main: #2d3748;
+      --text-muted: #718096;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--primary-bg);
+      color: var(--text-main);
+      margin: 0;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      background: var(--card-bg);
+      max-width: 950px;
+      width: 100%;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      padding: 25px;
+      margin-bottom: 30px;
+    }
+
+    .header-banner {
+      background: linear-gradient(135deg, #1a202c, #2d3748);
+      color: white;
+      padding: 25px 20px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .header-banner h1 {
+      margin: 0 0 5px 0;
+      font-size: 1.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .header-banner h2 {
+      margin: 0 0 12px 0;
+      font-size: 1.2rem;
+      color: #cbd5e0;
+      font-weight: 400;
+    }
+
+    .team-badge {
+      display: inline-block;
+      background: var(--accent-color);
+      color: white;
+      padding: 4px 14px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    .section-card {
+      background: #f8fafc;
+      border-left: 5px solid var(--accent-color);
+      padding: 18px 20px;
+      border-radius: 8px;
+      margin-bottom: 25px;
+    }
+
+    .section-card h3 {
+      margin-top: 0;
+      color: #1a202c;
+      font-size: 1.2rem;
+      text-transform: uppercase;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+
+    .section-card p {
+      line-height: 1.6;
+      color: #4a5568;
+      margin-bottom: 10px;
+    }
+
+    .members-list, .objectives-list {
+      padding-left: 20px;
+      line-height: 1.6;
+      color: #4a5568;
+    }
+
+    .members-list li, .objectives-list li {
+      margin-bottom: 8px;
+    }
+
+    /* Game Layout */
+    .game-section {
+      background: #edf2f7;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+
+    .game-container {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (min-width: 768px) {
+      .game-container {
+        flex-direction: row;
+        align-items: flex-start;
+      }
+    }
+
+    .questions-box {
+      flex: 1;
+      width: 100%;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e0;
+    }
+
+    .questions-box h3 {
+      margin-top: 0;
+      color: #2b6cb0;
+      font-size: 1.15rem;
+      border-bottom: 2px solid #ebf8ff;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .questions-box ol {
+      padding-left: 20px;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .questions-box li {
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #a0aec0;
+      transition: all 0.2s ease;
+    }
+
+    .questions-box li.active {
+      color: #b7791f;
+      font-weight: bold;
+      font-size: 1rem;
+      background: #fefcbf;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border-left: 4px solid var(--active-q);
+    }
+
+    .questions-box li.found {
+      text-decoration: line-through;
+      color: var(--found);
+      font-weight: bold;
+      background: transparent;
+      padding: 0;
+      border-left: none;
+    }
+
+    /* Word Search Grid */
+    .grid-wrapper {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+      padding: 5px;
+    }
+
+    .word-grid {
+      display: grid;
+      grid-template-columns: repeat(15, minmax(20px, 30px));
+      gap: 3px;
+      background: #2c5282;
+      padding: 10px;
+      border-radius: 10px;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .cell {
+      aspect-ratio: 1;
+      background: #ebf8ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: clamp(9px, 3vw, 14px);
+      color: #1a202c;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cell:hover {
+      background: #bee3f8;
+    }
+
+    .cell.selected {
+      background: var(--highlight);
+      color: #000;
+      transform: scale(1.05);
+    }
+
+    .cell.found-cell {
+      background: var(--found);
+      color: white;
+    }
+
+    .status-message {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: var(--found);
+      min-height: 28px;
+    }
+
+    .reset-btn {
+      background: #4a5568;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: background 0.2s;
+    }
+
+    .reset-btn:hover {
+      background: #2d3748;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <!-- ENCABEZADO Y PORTADA -->
+    <div class="header-banner">
+      <h1>Instituto Nacional Técnico Industrial</h1>
+      <h2>PROYECTO INTERACTIVO DE TRIGONOMETRÍA</h2>
+      <span class="team-badge">Grupo 5</span>
+    </div>
+
+    <!-- INTEGRANTES -->
+    <div class="section-card" style="border-left-color: #319795;">
+      <h3>Integrantes del Equipo</h3>
+      <ol class="members-list">
+        <li>Marcos Abraham Quintanilla Huzman</li>
+        <li>Justin Ricardo Quintanilla Antillon</li>
+        <li>Jerson Bladimir Ventura Carrillo</li>
+        <li>Anderson Enrique Santillana Lobato</li>
+      </ol>
+    </div>
+
+    <!-- INTRODUCCIÓN -->
+    <div class="section-card">
+      <h3>Introducción</h3>
+      <p>El presente proyecto consiste en el desarrollo de una herramienta pedagógica didáctica enfocada en el fortalecimiento de los conocimientos fundamentales de las matemáticas. El juego no aborda temas específicos ni ejercicios numéricos extensos; en su lugar, está estructurado para presentar preguntas teóricas esenciales sobre los ángulos trigonométricos y sus propiedades básicas.</p>
+      <p>A través de una dinámica lúdica y accesible, se busca transformar el estudio conceptual en un proceso interactivo que despierte el interés de los estudiantes, facilitando la asimilación de contenidos teóricos clave de una manera participativa y amena.</p>
+    </div>
+
+    <!-- JUSTIFICACIÓN -->
+    <div class="section-card">
+      <h3>Justificación</h3>
+      <p>En el aprendizaje de la trigonometría, uno de los mayores retos que enfrentan los estudiantes es la retención a largo plazo de las definiciones fundamentales. Por ello, la elaboración de este recurso interactivo es necesaria para ayudar a los alumnos a memorizar valores, razones y fórmulas trigonométricas indispensables.</p>
+      <p>Al reforzar estos conceptos teóricos de forma repetitiva y entretenida, los participantes logran consolidar bases sólidas que les permitirán resolver problemas complejos con mayor fluidez y confianza en el aula de clases.</p>
+    </div>
+
+    <!-- OBJETIVOS -->
+    <div class="section-card" style="border-left-color: #3182ce;">
+      <h3>Objetivo General</h3>
+      <p>Desarrollar una herramienta didáctica e interactiva mediante una sopa de letras digital para reforzar la memorización de definiciones, razones y propiedades teóricas fundamentales de la trigonometría en los estudiantes.</p>
+
+      <h3>Objetivos Específicos</h3>
+      <ul class="objectives-list">
+        <li>Facilitar la retención de términos clave de los ángulos y razones trigonométricas sin la necesidad de cálculos numéricos extensos.</li>
+        <li>Fomentar el estudio dinámico e interactivo de la teoría matemática mediante actividades lúdicas.</li>
+        <li>Evaluar la comprensión teórica de los alumnos al asociar conceptos fundamentales con sus respuestas correctas en la sopa de letras.</li>
+      </ul>
+    </div>
+
+    <!-- REGLAS DE JUEGO -->
+    <div class="section-card" style="border-left-color: #dd6b20;">
+      <h3>Reglas y Mecánica de Juego</h3>
+      <p><strong>1. Orden Secuencial:</strong> Debes resolver las preguntas strictly en orden (empezando por la 1, luego la 2, y así sucesivamente).</p>
+      <p><strong>2. Identificación de Respuesta:</strong> Lee la pregunta activa (resaltada en amarillo) e identifica el término o valor conceptual que responde a la interrogante.</p>
+      <p><strong>3. Selección en la Sopa de Letras:</strong> Selecciona las celdas de la cuadrícula donde se encuentra la respuesta correcta.</p>
+      <p><strong>4. Avance de Nivel:</strong> Al acertar la respuesta activa, la siguiente pregunta se desbloqueará automáticamente hasta completar las 10.</p>
+    </div>
+
+    <!-- SECCIÓN INTERACTIVA DEL JUEGO -->
+    <div class="game-section">
+      <div style="text-align: center; margin-bottom: 15px;">
+        <h2 style="margin: 0; color: #1a202c; font-size: 1.4rem;">🎮 Sopa de Letras: Conceptos Trigonométricos</h2>
+        <p style="margin: 5px 0 0 0; color: var(--text-muted); font-size: 0.9rem;">Encuentra las 10 respuestas <strong>en el orden correlativo de las preguntas</strong>.</p>
+      </div>
+
+      <div class="game-container">
+        <div class="questions-box">
+          <h3>Preguntas Teóricas (Responde en Orden):</h3>
+          <ol>
+            <li id="q1">1. ¿Cuál es la suma de los ángulos interiores de un triángulo?</li>
+            <li id="q2">2. ¿Cómo se llama el lado más largo de un triángulo rectángulo?</li>
+            <li id="q3">3. ¿Qué razón trigonométrica se define como el cateto opuesto sobre el cateto adyacente?</li>
+            <li id="q4">4. ¿Qué razón trigonométrica relaciona el cateto adyacente con la hipotenusa?</li>
+            <li id="q5">5. ¿Cuántos grados tiene una vuelta completa?</li>
+            <li id="q6">6. ¿Existe algún triángulo plano cuya suma de ángulos internos pase de 180°? (¿Verdadero o Falso?)</li>
+            <li id="q7">7. Razón inversa de la función seno.</li>
+            <li id="q8">8. ¿Qué signo tiene la función seno en el tercer cuadrante (III Q)?</li>
+            <li id="q9">9. Propiedad de los exponentes: Todo número elevado a la potencia cero es igual a...</li>
+            <li id="q10">10. Lado adyacente u opuesto en un triángulo rectángulo respecto a un ángulo.</li>
+          </ol>
+        </div>
+
+        <div style="display: flex; flex-direction: column; align-items: center; width: 100%;">
+          <div class="grid-wrapper">
+            <div id="grid" class="word-grid"></div>
+          </div>
+          <button class="reset-btn" onclick="resetGame()">Reiniciar Juego</button>
+        </div>
+      </div>
+
+      <div id="status" class="status-message"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const cleanGrid = [
+      ['T','A','N','G','E','N','T','E','U','I','O','P','S','D','F'],
+      ['B','H','I','P','O','T','E','N','U','S','A','G','E','J','K'],
+      ['C','A','T','E','T','O','N','B','C','D','F','G','N','H','J'],
+      ['D','S','A','Q','W','E','R','T','Y','U','I','O','O','P','L'],
+      ['E','C','O','S','E','N','O','A','B','C','D','F','G','H','M'],
+      ['C','O','S','E','C','A','N','T','E','U','V','W','X','N','A'],
+      ['F','A','L','S','O','O','B','R','E','C','O','S','E','N','O'],
+      ['R','E','C','T','O','N','G','U','L','O','P','A','S','D','U'],
+      ['I','Z','X','C','V','B','N','M','1','8','0','L','K','J','D'],
+      ['N','E','G','A','T','I','V','O','R','W','Q','A','S','D','O'],
+      ['R','A','D','I','A','N','Z','X','C','V','B','N','M','Q','W'],
+      ['L','A','S','D','F','G','H','J','K','L','3','6','0','P','O'],
+      ['U','N','O','A','G','O','R','A','S','O','P','A','S','D','F'],
+      ['S','Z','C','A','N','T','E','M','L','K','J','H','G','F','D'],
+      ['E','Q','U','I','L','A','T','E','R','O','Q','A','S','D','G']
+    ];
+
+    const answers = [
+      { id: 'q1', word: '180', coords: [[8,8], [8,9], [8,10]] },
+      { id: 'q2', word: 'HIPOTENUSA', coords: [[1,1], [1,2], [1,3], [1,4], [1,5], [1,6], [1,7], [1,8], [1,9], [1,10]] },
+      { id: 'q3', word: 'TANGENTE', coords: [[0,0], [0,1], [0,2], [0,3], [0,4], [0,5], [0,6], [0,7]] },
+      { id: 'q4', word: 'COSENO', coords: [[4,1], [4,2], [4,3], [4,4], [4,5], [4,6]] },
+      { id: 'q5', word: '360', coords: [[11,10], [11,11], [11,12]] },
+      { id: 'q6', word: 'FALSO', coords: [[6,0], [6,1], [6,2], [6,3], [6,4]] },
+      { id: 'q7', word: 'COSECANTE', coords: [[5,0], [5,1], [5,2], [5,3], [5,4], [5,5], [5,6], [5,7], [5,8]] },
+      { id: 'q8', word: 'NEGATIVO', coords: [[9,0], [9,1], [9,2], [9,3], [9,4], [9,5], [9,6], [9,7]] },
+      { id: 'q9', word: 'UNO', coords: [[12,0], [12,1], [12,2]] },
+      { id: 'q10', word: 'CATETO', coords: [[2,0], [2,1], [2,2], [2,3], [2,4], [2,5]] }
+    ];
+
+    let currentQuestionIndex = 0;
+    let selectedCells = [];
+
+    const gridElement = document.getElementById('grid');
+
+    function createGrid() {
+      gridElement.innerHTML = '';
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          const cell = document.createElement('div');
+          cell.classList.add('cell');
+          cell.textContent = cleanGrid[r][c];
+          cell.dataset.row = r;
+          cell.dataset.col = c;
+          cell.addEventListener('click', () => selectCell(cell, r, c));
+          gridElement.appendChild(cell);
+        }
+      }
+      updateActiveQuestionUI();
+    }
+
+    function updateActiveQuestionUI() {
+      answers.forEach((ans, index) => {
+        const el = document.getElementById(ans.id);
+        el.classList.remove('active');
+        if (index === currentQuestionIndex) {
+          el.classList.add('active');
+        }
+      });
+    }
+
+    function selectCell(cell, r, c) {
+      if (currentQuestionIndex >= answers.length) return;
+
+      const index = selectedCells.findIndex(item => item.r === r && item.c === c);
+      if (index >= 0) {
+        cell.classList.remove('selected');
+        selectedCells.splice(index, 1);
+      } else {
+        cell.classList.add('selected');
+        selectedCells.push({ r, c, cell });
+      }
+
+      checkCurrentWord();
+    }
+
+    function checkCurrentWord() {
+      const currentAnswer = answers[currentQuestionIndex];
+
+      if (selectedCells.length === currentAnswer.coords.length) {
+        const matches = currentAnswer.coords.every(coord => 
+          selectedCells.some(item => item.r === coord[0] && item.c === coord[1])
+        );
+
+        if (matches) {
+          document.getElementById(currentAnswer.id).classList.remove('active');
+          document.getElementById(currentAnswer.id).classList.add('found');
+          
+          selectedCells.forEach(item => {
+            item.cell.classList.remove('selected');
+            item.cell.classList.add('found-cell');
+          });
+          selectedCells = [];
+
+          currentQuestionIndex++;
+
+          if (currentQuestionIndex < answers.length) {
+            updateActiveQuestionUI();
+          } else {
+            document.getElementById('status').textContent = '🎉 ¡Felicidades! Has completado todas las preguntas en orden.';
+          }
+        }
+      }
+    }
+
+    function resetGame() {
+      selectedCells = [];
+      currentQuestionIndex = 0;
+      answers.forEach(ans => {
+        const el = document.getElementById(ans.id);
+        el.classList.remove('found', 'active');
+      });
+      document.getElementById('status').textContent = '';
+      createGrid();
+    }
+
+    createGrid();
+  </script>
+</body>
+</html>
